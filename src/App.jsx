@@ -1,188 +1,3 @@
-// import { useState } from "react";
-// import  "./App.css"
-
-
-// function App() {
-
-
-//   const [name, setname]= useState("")
-// const [email, setemail]= useState("")
-// const [department, setdepartment]= useState("")
-//   const [salary, setsalary]= useState("")
- 
-//  const[error, seterror]=useState("")
-//  const [employees, setemployees] = useState([])
-//  const [editId, seteditId] = useState(null);
-//  const [search, setsearch] = useState("");
-  
-//   function UserName(event){
-// setname(event.target.value)
-//   }
-
-//   function Useremail(event){
-// setemail(event.target.value)
-//   }
-  
-//   function UseDepartment(event){
-// setdepartment(event.target.value)
-//   }
-  
-//   function UserSalary(event){
-// setsalary(event.target.value)
-//   }
-
-
-
-
-// function submit() {
-
-//   if(name === ""){
-//     seterror("cannot be empty")
-//   }
-//   else if(email === ""){
-//     seterror("email cannot be empty")
-//   }
-//   else if(department === ""){
-//     seterror("department cannot be empty")
-//   }
-//   else if(salary === ""){
-//     seterror("salary cannot be empty")
-//   }
-//   else {
-//     seterror("")
-
-//     if(editId !== null) {
-
-//       setemployees(employees.map(function(employee) {
-
-//         if(employee.id === editId) {
-//           return {
-//             ...employee,
-//             name: name,
-//             email: email,
-//             department: department,
-//             salary: salary
-//           };
-//         }
-
-//         return employee;
-//       }));
-
-//       seteditId(null);
-
-//     }
-//     else {
-
-//       const employee = {
-//         id: Date.now(),
-//         name: name,
-//         email: email,
-//         department: department,
-//         salary: salary
-//       };
-
-//       setemployees([...employees, employee]);
-
-//     }
-
-//     setname("");
-//     setemail("");
-//     setdepartment("");
-//     setsalary("");
-//   }
-// }
-
-
-// function Deleteemployee(id) {
-//   setemployees(employees.filter(function(employee) {
-//     return employee.id !== id;
-//   }));
-// }
-
-// function editemployee(id) {
-//   const employee = employees.find(function(employee) {
-//     return employee.id === id;
-//   });
-
-//   setname(employee.name);
-//   setemail(employee.email);
-//   setdepartment(employee.department);
-//   setsalary(employee.salary);
-//   seteditId(id);
-// } 
-
-// function search_here(event){
-//  setsearch(event.target.value)
-// }
-
-// const filteredEmployees = employees.filter(function(employee) {
-//   return employee.name.toLowerCase().includes(search.toLowerCase());
-// });
-
-// function cancelEdit() {
-//   setname("");
-//   setemail("");
-//   setdepartment("");
-//   setsalary("");
-//   seteditId(null);
-// }
-
-//   return(
-
-//     <div className="app-container">
-//     <h2>Employee Management System.</h2>
-//     <p>What is your name</p>
-//    <input type="text" value={name} placeholder=" what is your name" onChange={UserName}></input> 
-//    <p>What is your email</p>
-//     <input type="email" value={email} placeholder=" what is your name" onChange={Useremail}></input> 
-//     <p>What is your department</p>
-   
-//     <input type="text" value={department} placeholder=" what is your name" onChange={UseDepartment}></input> 
-//     <p>What is your salary</p>
-   
-//     <input type="number" value={salary} placeholder=" what is your name" onChange={UserSalary}></input> 
-//    <div>
-//     <button onClick={submit}>
-//   {editId !== null ? "Update Employee" : "Add Employee"}
-// </button>
-// {editId !== null && (
-//   <button onClick={cancelEdit}>
-//     Cancel Edit
-//   </button>
-// )}
-// <input placeholder="Search here" type="text" value={search} onChange={search_here}></input>
-//  <p>{error}</p>
- 
-//  {filteredEmployees.map(function(employ) {
-//     return(
-//       <div key={employ.id}>
-//         <p>Name: {employ.name}</p>
-//         <p>Email: {employ.email}</p>
-//         <p>Department: {employ.department}</p>
-//         <p>Salary: {employ.salary}</p>
-//          <button onClick={() => Deleteemployee(employ.id)}>Delete</button>
-        
-//          <button onClick={() => editemployee(employ.id)}>edit</button>
-   
-//       </div>
-//     )
-// })}
-  
-
-//     </div>
-//     </div>
-//   ) 
-
-// }
-
-
-// export default App;
-
-
-
-
-
-
 
 import { useState, useEffect } from "react";
 import "./App.css";
@@ -190,58 +5,329 @@ import "./App.css";
 function App() {
 
     const [employees, setEmployees] = useState([]);
-    const [error, setError] = useState("");
 
-    // Get employees from SQL Server through Web API
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [department, setDepartment] = useState("");
+    const [salary, setSalary] = useState("");
+
+    const [error, setError] = useState("");
+    const [editId, setEditId] = useState(null);
+    const [search, setSearch] = useState("");
+
+    // GET: Display all employees
     function getEmployees() {
 
         fetch("https://localhost:7213/api/Employee")
             .then(function(response) {
+
                 if (!response.ok) {
-                    throw new Error("Failed to fetch employees");
+                    throw new Error("Failed to get employees");
                 }
 
                 return response.json();
             })
             .then(function(data) {
+
                 setEmployees(data);
+
             })
             .catch(function(error) {
+
                 setError(error.message);
+
             });
     }
 
-    // Call API when component loads
+    // Load employees when page opens
     useEffect(function() {
+
         getEmployees();
+
     }, []);
 
+    // POST: Add employee
+    function addEmployee() {
+
+        if (name === "" || email === "" ||
+            department === "" || salary === "") {
+
+            setError("Please fill all fields");
+            return;
+        }
+
+        const employee = {
+            name: name,
+            email: email,
+            department: department,
+            salary: Number(salary)
+        };
+
+        fetch("https://localhost:7213/api/Employee", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(employee)
+
+        })
+        .then(function(response) {
+
+            if (!response.ok) {
+                throw new Error("Failed to add employee");
+            }
+
+            return response.json();
+
+        })
+        .then(function() {
+
+            setError("");
+            clearForm();
+            getEmployees();
+
+        })
+        .catch(function(error) {
+
+            setError(error.message);
+
+        });
+    }
+
+    // PUT: Update employee
+    function updateEmployee() {
+
+        if (name === "" || email === "" ||
+            department === "" || salary === "") {
+
+            setError("Please fill all fields");
+            return;
+        }
+
+        const employee = {
+            id: editId,
+            name: name,
+            email: email,
+            department: department,
+            salary: Number(salary)
+        };
+
+        fetch("https://localhost:7213/api/Employee/" + editId, {
+
+            method: "PUT",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(employee)
+
+        })
+        .then(function(response) {
+
+            if (!response.ok) {
+                throw new Error("Failed to update employee");
+            }
+
+            setError("");
+            clearForm();
+            getEmployees();
+
+        })
+        .catch(function(error) {
+
+            setError(error.message);
+
+        });
+    }
+
+    // DELETE: Delete employee
+    function deleteEmployee(id) {
+
+        fetch("https://localhost:7213/api/Employee/" + id, {
+
+            method: "DELETE"
+
+        })
+        .then(function(response) {
+
+            if (!response.ok) {
+                throw new Error("Failed to delete employee");
+            }
+
+            setError("");
+            getEmployees();
+
+        })
+        .catch(function(error) {
+
+            setError(error.message);
+
+        });
+    }
+
+    // EDIT: Get employee details into input fields
+    function editEmployee(employee) {
+
+        setName(employee.name);
+        setEmail(employee.email);
+        setDepartment(employee.department || "");
+        setSalary(employee.salary || "");
+
+        setEditId(employee.id);
+
+        setError("");
+    }
+
+    // Clear input fields
+    function clearForm() {
+
+        setName("");
+        setEmail("");
+        setDepartment("");
+        setSalary("");
+
+        setEditId(null);
+    }
+
+    // SEARCH: Search employees by name
+    const filteredEmployees = employees.filter(function(employee) {
+
+        return employee.name.toLowerCase().includes(search.toLowerCase());
+
+    });
+
     return (
+
         <div className="app-container">
 
             <h1>Employee Management System</h1>
 
-            {error !== "" && <p>{error}</p>}
+            <h2>
+                {editId !== null ? "Update Employee" : "Add Employee"}
+            </h2>
+
+            <p>Name</p>
+            <input
+                type="text"
+                value={name}
+                onChange={function(event) {
+                    setName(event.target.value);
+                }}
+                placeholder="Enter name"
+            />
+
+            <p>Email</p>
+            <input
+                type="email"
+                value={email}
+                onChange={function(event) {
+                    setEmail(event.target.value);
+                }}
+                placeholder="Enter email"
+            />
+
+            <p>Department</p>
+            <input
+                type="text"
+                value={department}
+                onChange={function(event) {
+                    setDepartment(event.target.value);
+                }}
+                placeholder="Enter department"
+            />
+
+            <p>Salary</p>
+            <input
+                type="number"
+                value={salary}
+                onChange={function(event) {
+                    setSalary(event.target.value);
+                }}
+                placeholder="Enter salary"
+            />
+
+            <br /><br />
+
+            <button onClick={function() {
+
+                if (editId !== null) {
+                    updateEmployee();
+                }
+                else {
+                    addEmployee();
+                }
+
+            }}>
+                {editId !== null ? "Update Employee" : "Add Employee"}
+            </button>
+
+            {editId !== null && (
+
+                <button onClick={clearForm}>
+                    Cancel Edit
+                </button>
+
+            )}
+
+            <p>{error}</p>
+
+            <hr />
 
             <h2>Employee List</h2>
 
-            {employees.map(function(employee) {
+            <input
+                type="text"
+                value={search}
+                onChange={function(event) {
+                    setSearch(event.target.value);
+                }}
+                placeholder="Search employee by name"
+            />
+
+            <br /><br />
+
+            {filteredEmployees.map(function(employee) {
+
                 return (
+
                     <div key={employee.id}>
 
                         <p>Name: {employee.name}</p>
+
                         <p>Email: {employee.email}</p>
+
                         <p>Department: {employee.department}</p>
+
                         <p>Salary: {employee.salary}</p>
+
+                        <button onClick={function() {
+                            editEmployee(employee);
+                        }}>
+                            Edit
+                        </button>
+
+                        <button onClick={function() {
+                            deleteEmployee(employee.id);
+                        }}>
+                            Delete
+                        </button>
 
                         <hr />
 
                     </div>
+
                 );
+
             })}
 
         </div>
+
     );
+
 }
 
 export default App;
