@@ -1,45 +1,26 @@
-
 body {
-  background-color: #f2f4f8;
-  font-family: Arial;
+    background-color: #f4f6f9;
+    font-family: Arial, sans-serif;
 }
 
-.app-container {
-  width: 500px;
-  margin: 30px auto;
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
+.container {
+    width: 80%;
+    margin: auto;
 }
 
-h2 {
-  text-align: center;
-  color: navy;
+table {
+    width: 100%;
+    background-color: white;
+    border-collapse: collapse;
 }
 
-p {
-  font-size: 15px;
-  color: #333;
+th {
+    background-color: #1e3a8a;
+    color: white;
+    padding: 12px;
 }
 
-input {
-  width: 95%;
-  padding: 10px;
-  margin-bottom: 10px;
-  border: 1px solid gray;
-  border-radius: 5px;
-}
-
-button {
-  padding: 10px 15px;
-  margin: 5px;
-  background-color: blue;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-button:hover {
-  background-color: darkblue;
+td {
+    padding: 12px;
+    border: 1px solid #ddd;
 }
