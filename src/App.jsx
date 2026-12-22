@@ -61,7 +61,12 @@ import './App.css'
 
 const userDelete = (id) =>
 {
+    const showstudent = students.find(val => val.id === id)
+    const confirmDelete = window.confirm("are you sure you want to delete " + showstudent.name);
+
+    if(confirmDelete){
     setStudents(students.filter(val => val.id !== id))
+    }
 }
 
 
