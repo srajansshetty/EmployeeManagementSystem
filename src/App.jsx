@@ -1,9 +1,10 @@
- import './App.css'
+import {useState} from 'react' 
+
+import './App.css'
  
  const App= () => {
 
-
-    const students = [
+      const[students, setStudents] = useState([
     {
         id: 1,
         name: "Rahul",
@@ -22,15 +23,97 @@
         email: "arun@gmail.com",
         department: "ECE"
     }
-];
+]);
 
 
+    const[name, setName] = useState("");
+    const[email, setEmail] = useState("");
+    const[department, setDepartment]=useState("");
+    const[edit, setedit] = useState(null);
+
+    const userName = (event) => {
+        setName(event.target.value);
+    }
+      const userEmail = (event) => {
+        setEmail(event.target.value);
+    }
+
+      const userDepartment = (event) => {
+        setDepartment(event.target.value);
+    }
+
+    const addStudent = () =>
+    {
+
+        const newStudent = {
+            id: Date.now(),
+            name : name,
+            email : email,
+            department: department
+        }
+        setStudents([...students, newStudent]);
+
+        setName("");
+        setEmail("");
+        setDepartment("");
+
+    }
+
+const userDelete = (id) =>
+{
+    setStudents(students.filter(val => val.id !== id))
+}
+
+
+const userEdit= (id) => {
+
+    const selectedStudent = (students.find(val => val.id ===id))
+
+    setDepartment(selectedStudent.department);
+    setEmail(selectedStudent.email);
+    setName(selectedStudent.name);
+    setedit(id);
+
+
+}
+
+const updateStudent = () => {
+
+    const updatedStudents = students.map(val =>
+        val.id === edit
+            ? {
+                ...val,
+                name: name,
+                email: email,
+                department: department
+            }
+            : val
+    );
+
+    setStudents(updatedStudents);
+
+    setName("");
+    setEmail("");
+    setDepartment("");
+    setedit(null);
+};
     return(
         <div className="container">
             <h1>Student Management System</h1>
             <p>manage your students efficiently</p>
+            <input placeholder='enter your name' type='text' value={name} onChange={userName}></input>
+            <input placeholder='enter your mail' type='email' value={email} onChange={userEmail}></input>
+            <select value={department} onChange={userDepartment}>
+                
+                  <option value="">select Department</option>
+                <option value="CSE">CSE</option>
+            <option value="ISE">ISE</option>
+            <option value="ECE">ECE</option>
+            </select>
+          
+            <button onClick={edit!==null ? updateStudent : addStudent} >{edit !== null ? "update student" : "add student"}</button>
             <table><thead><tr><th>ID</th><th>Name</th><th>email</th><th>department</th></tr></thead><tbody>
-           {students.map(val => <tr key={val.id}>   <td>{val.id}</td><td>{val.name}</td><td>{val.email}</td><td>{val.department}</td></tr>)}
+           {students.map(val => <tr key={val.id}>   <td>{val.id}</td><td>{val.name}</td><td>{val.email}</td><td>{val.department}</td><td><button onClick={() => userDelete(val.id)}>Delete</button><button onClick={() => userEdit(val.id)}>edit</button></td></tr>)}
            </tbody></table> 
         </div>
     );
