@@ -44,7 +44,23 @@ import './App.css'
 
     const addStudent = () =>
     {
+       if(!name.trim()) { 
+        alert("please enter your name");
+        return;
+       }
+          if(!email.trim()) { 
+        alert("please enter your email");
+        return;
+          }
 
+          if(!department) { 
+        alert("please enter your department");
+        return;
+          }
+       if(!email.includes("@")){
+        alert("please enter a valid email");
+        return;
+       }
         const newStudent = {
             id: Date.now(),
             name : name,
@@ -84,6 +100,7 @@ const userEdit= (id) => {
 
 const updateStudent = () => {
 
+   
     const updatedStudents = students.map(val =>
         val.id === edit
             ? {
@@ -120,6 +137,7 @@ const updateStudent = () => {
             <table><thead><tr><th>ID</th><th>Name</th><th>email</th><th>department</th></tr></thead><tbody>
            {students.map(val => <tr key={val.id}>   <td>{val.id}</td><td>{val.name}</td><td>{val.email}</td><td>{val.department}</td><td><button onClick={() => userDelete(val.id)}>Delete</button><button onClick={() => userEdit(val.id)}>edit</button></td></tr>)}
            </tbody></table> 
+           <div className="footer">All rights reserved</div>
         </div>
     );
 }

@@ -24,3 +24,12 @@ td {
     padding: 12px;
     border: 1px solid #ddd;
 }
+.footer {
+    font-family: 'Courier New', Courier, monospace;
+    font-weight:  500;
+    bottom: 0;
+    position: fixed;
+    text-align: center;
+  
+    text-align: center;
+}
