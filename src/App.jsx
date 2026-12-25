@@ -28,8 +28,9 @@ import './App.css'
 
     const[name, setName] = useState("");
     const[email, setEmail] = useState("");
-    const[department, setDepartment]=useState("");
+    const[department, setDepartment] = useState("");
     const[edit, setedit] = useState(null);
+    const[search, setsearch]= useState("");
 
     const userName = (event) => {
         setName(event.target.value);
@@ -119,12 +120,27 @@ const updateStudent = () => {
     setDepartment("");
     setedit(null);
 };
+
+
+const searching = (event) => {
+       setsearch(event.target.value);
+       
+}
+
+const filteredStudents = students.filter(val =>
+    val.name.toLowerCase().includes(search.toLowerCase())
+);
+
+
     return(
         <div className="container">
             <h1>Student Management System</h1>
             <p>manage your students efficiently</p>
+            <label>Name</label>
             <input placeholder='enter your name' type='text' value={name} onChange={userName}></input>
+            <label>Email</label>
             <input placeholder='enter your mail' type='email' value={email} onChange={userEmail}></input>
+             <label>Department</label>
             <select value={department} onChange={userDepartment}>
                 
                   <option value="">select Department</option>
@@ -134,8 +150,9 @@ const updateStudent = () => {
             </select>
           
             <button onClick={edit!==null ? updateStudent : addStudent} >{edit !== null ? "update student" : "add student"}</button>
-            <table><thead><tr><th>ID</th><th>Name</th><th>email</th><th>department</th></tr></thead><tbody>
-           {students.map(val => <tr key={val.id}>   <td>{val.id}</td><td>{val.name}</td><td>{val.email}</td><td>{val.department}</td><td><button onClick={() => userDelete(val.id)}>Delete</button><button onClick={() => userEdit(val.id)}>edit</button></td></tr>)}
+            <div><label>search</label><input onChange={searching} placeholder='enter the name to search' type='text' value={search}></input></div>
+            <table><thead><tr><th>ID</th><th>Name</th><th>email</th><th>department</th><th>Functions</th></tr></thead><tbody>
+           {filteredStudents.map(val => <tr key={val.id}>   <td>{val.id}</td><td>{val.name}</td><td>{val.email}</td><td>{val.department}</td><td><button onClick={() => userDelete(val.id)}>Delete</button><button onClick={() => userEdit(val.id)}>edit</button></td></tr>)}
            </tbody></table> 
            <div className="footer">All rights reserved</div>
         </div>
